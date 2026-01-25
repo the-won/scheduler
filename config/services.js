@@ -1,14 +1,26 @@
 module.exports = [
   {
     name: "SKMNS 메인",
-    siteA: "https://www.skmnservice.com/pc_new/html/main.skmns",
-    siteB: "http://localhost:5501",
+    siteA: {
+      baseUrl: "http://localhost:5501",
+      paths: ["/index.html"]
+    },
+    siteB: {
+      baseUrl: "https://www.skmnservice.com",
+      paths: ["/pc_new/html/main.skmns"]
+    },
     targetFiles: ["layout.css", "contents.css"],
   },
   {
     name: "베네피아 로그인 후 비교",
-    siteA: "http://localhost:5501",
-    siteB: "https://skmns.benepia.co.kr/main/main.do",
+     siteA: {
+      baseUrl: "http://localhost:5501",
+      paths: ["/index.html", "/mall.html"]
+    },
+     siteB: {
+      baseUrl: "https://skmns.benepia.co.kr",
+      paths: ["/main.do", "/frnt/mypage/main.do"]
+    },
     targetFiles: ["btn_pack.css"],
     login: {
       loginUrl: "https://skmns.benepia.co.kr/login/login.do",

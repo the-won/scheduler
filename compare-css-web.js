@@ -2,26 +2,28 @@ const { normalizeCSSMap, diffNormalizedMaps } = require("./lib/css-utils");
 const { extractCSS } = require("./lib/css-extractor");
 const { renderReport } = require("./lib/css-reporter");
 
-async function compareSites(serviceName, siteA, siteB, targetFiles, loginInfo) {
-  const cssA = await extractCSS(siteA, targetFiles, loginInfo);
-  const cssB = await extractCSS(siteB, targetFiles, loginInfo);
+async function compareSites(service) {
+  const { name, siteA, siteB, targetFiles, login } = service;
+
+  const cssA = await extractCSS(siteA.baseUrl, siteA.paths, targetFiles, null);
+  const cssB = await extractCSS(siteB.baseUrl, siteB.paths, targetFiles, login);
 
   const reports = [];
 
   for (const file of targetFiles) {
-    const fileA = Object.entries(cssA).find(([url]) => url.includes(file));
-    const fileB = Object.entries(cssB).find(([url]) => url.includes(file));
+    const cssTextA = cssA[file];
+    const cssTextB = cssB[file];
 
-    if (!fileA || !fileB) {
-      reports.push(`⚠️ ${serviceName} / ${file} 한쪽 사이트에서 찾을 수 없음`);
+    if (!cssTextA || !cssTextB) {
+      reports.push(`⚠️ ${name} / ${file} → 한쪽 사이트에서만 발견됨`);
       continue;
     }
 
-    const normA = normalizeCSSMap(fileA[1]);
-    const normB = normalizeCSSMap(fileB[1]);
+    const normA = normalizeCSSMap(cssTextA);
+    const normB = normalizeCSSMap(cssTextB);
     const changes = diffNormalizedMaps(normA, normB);
 
-    reports.push(renderReport(serviceName, file, fileA[0], fileB[0], changes));
+    reports.push(renderReport(`${name}`, file, "siteA", "siteB", changes));
   }
 
   return reports.join("\n\n");
